@@ -1,6 +1,6 @@
 # WorkBuddy adapter (international build)
 
-This adapter maps the Cursor names and mechanics in pstack skills to WorkBuddy AI for the international build. Read it once per session before you follow a pstack skill.
+This adapter maps the Cursor names and mechanics in pstack skills to WorkBuddy AI for the international build. Read it once per session before you follow a pstack skill. Every skill that asks for it ships a copy at `references/workbuddy-adapter.md` inside the skill folder, so a skills-only install always has it; this copy under `docs/harness/` is the same text.
 
 ## Environment
 

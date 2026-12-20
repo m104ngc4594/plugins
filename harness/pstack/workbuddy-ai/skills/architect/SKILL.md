@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Architect
 
-In WorkBuddy, read [the WorkBuddy adapter](../../docs/harness/workbuddy-ai.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
+In WorkBuddy, read [the WorkBuddy adapter](references/workbuddy-adapter.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
 
 Before writing code, trace every system the change touches, then sketch two different shapes for it (types, signatures, module boundaries) and pick the one where each piece of state has one owner, each task has one way to do it, and callers need to know least. Redesign instead of patching if workarounds repeat.
 

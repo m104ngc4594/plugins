@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Type System Discipline
 
-In WorkBuddy, read [the WorkBuddy adapter](../../docs/harness/workbuddy-ai.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
+In WorkBuddy, read [the WorkBuddy adapter](references/workbuddy-adapter.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
 
 Make the compiler reject impossible states, mismatched primitives, and unhandled variants.
 

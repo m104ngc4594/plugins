@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Arena
 
-Read [the WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) first: it defines the task card and the multi-conversation protocol this skill runs on. Open a task list with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before starting anything.
+Read [the WorkBuddy adapter](references/workbuddy-adapter.md) first: it defines the task card and the multi-conversation protocol this skill runs on. Open a task list with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before starting anything.
 
 Run directory: `pstack-runs/<YYYY-MM-DD>-<slug>/`. Every candidate writes to `candidates/<id>.md` under it.
 

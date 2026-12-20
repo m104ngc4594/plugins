@@ -8,10 +8,11 @@ Run `node scripts/generate-pstack-harness-trees.mjs` from the repository root af
 
 - Every role model defaults to `session`: the model picked in WorkBuddy's model selector for the conversation. `setup-pstack` writes `.workbuddy/pstack-models.json` (project) or `~/.workbuddy/pstack-models.json` (user) only when the user asks to override a role.
 - No subagents. Steps that used to spawn one hand a task card to a separate conversation the user opens, then score and merge the results under `pstack-runs/`. The protocol is in `docs/harness/workbuddy-cn.md`.
+- Each skill that asks for the adapter ships a copy at `skills/<name>/references/workbuddy-adapter.md` and links to that copy, so copying `skills/` alone is a complete install; `docs/harness/` is not needed at runtime.
 - `make-bot-ui` is not shipped. See `SKIPPED.md`.
 
 ## Install
 
-WorkBuddy has no plugin install in either build. Copy each folder under `skills/` to `~/.workbuddy/skills/` and restart WorkBuddy. WorkBuddy lists a skill at `~/.workbuddy/skills/<name>/SKILL.md`.
+WorkBuddy has no plugin install in either build. Copy each folder under `skills/` to `~/.workbuddy/skills/` and restart WorkBuddy. WorkBuddy lists a skill at `~/.workbuddy/skills/<name>/SKILL.md`. Copy nothing else: the skills do not read files outside `skills/`.
 
 `.codebuddy-plugin/plugin.json` is kept only as a machine-readable inventory of the 59 skills, checked by `node scripts/validate-plugins.mjs`. It is not an install path.

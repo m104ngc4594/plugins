@@ -300,11 +300,12 @@ Run \`${COMMAND}\` from the repository root after editing those sources and comm
 
 - Every role model defaults to \`session\`: the model picked in WorkBuddy's model selector for the conversation. \`setup-pstack\` writes \`.workbuddy/pstack-models.json\` (project) or \`${cfg.configRoot}/pstack-models.json\` (user) only when the user asks to override a role.
 - No subagents. Steps that used to spawn one hand a task card to a separate conversation the user opens, then score and merge the results under \`pstack-runs/\`. The protocol is in \`${cfg.adapter}\`.
+- Each skill that asks for the adapter ships a copy at \`skills/<name>/references/workbuddy-adapter.md\` and links to that copy, so copying \`skills/\` alone is a complete install; \`docs/harness/\` is not needed at runtime.
 - \`make-bot-ui\` is not shipped. See \`SKIPPED.md\`.
 
 ## Install
 
-WorkBuddy has no plugin install in either build. Copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\` and restart WorkBuddy. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`.
+WorkBuddy has no plugin install in either build. Copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\` and restart WorkBuddy. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`. Copy nothing else: the skills do not read files outside \`skills/\`.
 
 \`.codebuddy-plugin/plugin.json\` is kept only as a machine-readable inventory of the ${skills.length - WB_SKIP.size} skills, checked by \`node scripts/validate-plugins.mjs\`. It is not an install path.
 `;
@@ -375,11 +376,31 @@ function buildWorkbuddy(cfg) {
     files.set(path, { bytes: Buffer.from(text.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`)), executable: files.get(path).executable });
   }
 
+  // The adapter ships inside every skill that asks for it, so copying skills/ alone is a complete install.
+  const adapterCopies = new Set();
+  const embeddedAdapter = files.get(cfg.adapter).bytes;
+  for (const skill of wbSkills) {
+    const path = `skills/${skill}/SKILL.md`;
+    const text = files.get(path).bytes.toString("utf8");
+    const needle = `../../${cfg.adapter}`;
+    if (!text.includes(needle)) continue;
+    const copy = `skills/${skill}/references/workbuddy-adapter.md`;
+    if (!files.has(copy)) files.set(copy, { bytes: embeddedAdapter, executable: false });
+    adapterCopies.add(copy);
+    files.set(path, { bytes: Buffer.from(text.replaceAll(needle, "references/workbuddy-adapter.md")), executable: files.get(path).executable });
+  }
+
+  const treeTarget = (from, href) => {
+    const raw = href.replace(/[#?].*/, "");
+    if (!raw || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return undefined;
+    return posix.normalize(posix.join(posix.dirname(from), raw)).replace(/\/$/, "");
+  };
   for (const [path, entry] of files) {
     if (!path.endsWith(".md")) continue;
     const text = entry.bytes.toString("utf8").replace(LINK, (link, href) => {
-      const target = resolve(path, href);
+      const target = treeTarget(path, href);
       if (!target || target.split("/")[0] === ".." || has(files, target)) return link;
+      if (!existsSync(join(PSTACK, target))) return link;
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
@@ -404,19 +425,20 @@ function buildWorkbuddy(cfg) {
   files.set("SKIPPED.md", { bytes: Buffer.from(WB_SKIPPED), executable: false });
 
   // Residual scan: any Cursor name or subagent call left in a WorkBuddy file fails the build.
-  const exempt = new Set([cfg.adapter, "README.md", "SKIPPED.md"]);
+  const exempt = new Set([cfg.adapter, "README.md", "SKIPPED.md", ...adapterCopies]);
   for (const [path, entry] of files) {
     if (!path.endsWith(".md") || exempt.has(path)) continue;
     const lines = entry.bytes.toString("utf8").split("\n");
     for (const [index, text] of lines.entries()) {
-      if (text.includes(cfg.adapter)) continue;
+      if (text.includes(cfg.adapter) || text.includes("references/workbuddy-adapter.md")) continue;
       for (const term of WB_TERMS) {
         if (term.re.test(text)) wbProblems.push(`harness/pstack/${tree}/${path}:${index + 1} still uses ${term.key}: ${text.trim().slice(0, 200)}`);
       }
     }
     for (const [, href] of entry.bytes.toString("utf8").matchAll(LINK)) {
-      const target = resolve(path, href);
-      if (target && !has(files, target)) wbProblems.push(`harness/pstack/${tree}/${path} links to ${href}, which is not in the tree`);
+      const target = treeTarget(path, href);
+      if (!target || target.split("/")[0] === "..") continue;
+      if (!has(files, target)) wbProblems.push(`harness/pstack/${tree}/${path} links to ${href}, which is not in the tree`);
     }
   }
   return { files, problems: wbProblems };

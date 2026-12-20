@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Interrogate
 
-Read [the WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) first: it defines the task card and the multi-conversation protocol this skill runs on.
+Read [the WorkBuddy adapter](references/workbuddy-adapter.md) first: it defines the task card and the multi-conversation protocol this skill runs on.
 
 Adversaries try to break a change or a design. A finding survives only when a run proves it. Report the findings. Do not apply fixes.
 

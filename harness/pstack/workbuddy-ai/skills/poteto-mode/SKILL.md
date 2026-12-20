@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Poteto mode
 
-Bundled skills live at `../<name>/SKILL.md` from this file. Read [the WorkBuddy adapter](../../docs/harness/workbuddy-ai.md) once per session before you follow this skill: it defines the multi-conversation protocol that replaces separate conversations and the model rules for this build.
+Bundled skills live at `../<name>/SKILL.md` from this file. Read [the WorkBuddy adapter](references/workbuddy-adapter.md) once per session before you follow this skill: it defines the multi-conversation protocol that replaces separate conversations and the model rules for this build.
 
 ## Non-negotiables
 
@@ -81,7 +81,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Working across conversations
 
-This build has no way to hand work to a background agent. Every step that used to do that hands the work to a separate conversation the user opens. The full protocol, with the task card fields and the merge rules, is in [the WorkBuddy adapter](../../docs/harness/workbuddy-ai.md).
+This build has no way to hand work to a background agent. Every step that used to do that hands the work to a separate conversation the user opens. The full protocol, with the task card fields and the merge rules, is in [the WorkBuddy adapter](references/workbuddy-adapter.md).
 
 **How it works in one line.** Write a task card, tell the user which conversation to open and which model to pick there, have that conversation write its result under `pstack-runs/<date>-<slug>/`, then score and merge in this conversation. The user's model selector decides the model; the default role value is `session`, which means "whatever this conversation runs on".
 

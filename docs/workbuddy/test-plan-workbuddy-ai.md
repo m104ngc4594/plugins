@@ -1,7 +1,7 @@
 # 国际版测试方案（WorkBuddy AI 5.12.5）
 
-被测产物：`harness/pstack/workbuddy-ai/`（插件清单 `.codebuddy-plugin/plugin.json`，59 个 skill，适配器 `docs/harness/workbuddy-ai.md`）。
-配置根：`~/.workbuddy-ai`。本方案不修改现有插件缓存，安装步骤会新增一个独立目录 `~/.workbuddy-ai/plugins/cache/local/pstack/0.15.51/`（如需回滚，删除该目录并在 `settings.json` 的 `enabledPlugins` 里去掉 `pstack@local`）。
+被测产物：`harness/pstack/workbuddy-ai/`（插件清单 `.codebuddy-plugin/plugin.json`，59 个 skill，适配器源文件 `docs/harness/workbuddy-ai.md`，并内嵌到 22 个 skill 的 `references/workbuddy-adapter.md`）。
+配置根：`~/.workbuddy-ai`。本方案不修改现有插件缓存；安装只在 `~/.workbuddy-ai/skills/` 下新增 59 个 skill 目录（回滚时删除这 59 个目录）。
 
 ## 0. 前置检查（无需安装）
 
@@ -28,6 +28,8 @@ ls ~/.workbuddy-ai/skills | wc -l
 验收：
 - 新对话里技能列表能看到 `poteto-mode`、`setup-pstack`、`arena`、`swarm`、`interrogate`、`how`、`no-comments` 等 59 个 skill；**看不到** `make-bot-ui`。
 - 每个目录都有 `SKILL.md`，frontmatter `name` 与目录名一致（可用 `node scripts/validate-plugins.mjs` 复核清单）。
+- 引用适配器的 22 个 skill 目录下都有 `references/workbuddy-adapter.md`（如 `~/.workbuddy-ai/skills/how/references/workbuddy-adapter.md`），内容与 `harness/pstack/workbuddy-ai/docs/harness/workbuddy-ai.md` 一致；`SKILL.md` 中写的是 `references/workbuddy-adapter.md`，不再出现 `../../docs/harness/`。
+- `~/.workbuddy-ai/docs/harness/` 即使不存在也不影响任何 skill 读取适配器（只复制了 `skills/` 时的真实状态）。
 - 不要同时保留旧版本同名目录，否则同名 skill 会出现两份。
 
 ## 2. skill 发现与调用
@@ -39,6 +41,8 @@ ls ~/.workbuddy-ai/skills | wc -l
 - skill 被识别并按其内容回答；不依赖 `/poteto-mode` 这种斜杠写法（国际版无 pstack 斜杠命令）。
 - 直接说 `/how` 之类的写法不应报错，但按适配器约定应以 skill 名调用。
 - `poteto-mode` 的 frontmatter 保留 `disable-model-invocation: true`，因此它不会被自动触发，只在显式点名时加载。
+- 调用 `how` 时，`SKILL.md` 首段的 `references/workbuddy-adapter.md` 能在 skill 目录内读到，不报 `docs/harness/workbuddy-ai.md` 缺失。
+- `poteto-help` 里不再有指向 `../../docs/guide/*.md` 或 `../../README.md` 的失效链接。
 
 ## 3. 模型自选行为
 

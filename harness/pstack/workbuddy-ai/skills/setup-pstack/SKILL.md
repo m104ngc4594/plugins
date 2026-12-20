@@ -7,7 +7,7 @@ description: Configure which models pstack uses per role and at what reasoning b
 
 pstack roles default to `session`: the model the user picked in the WorkBuddy model selector for the conversation that runs the role. This skill explains that default, and writes an override file only when the user wants specific roles on specific models.
 
-Read [the WorkBuddy adapter](../../docs/harness/workbuddy-ai.md) for the model list and the file shape.
+Read [the WorkBuddy adapter](references/workbuddy-adapter.md) for the model list and the file shape.
 
 ## Steps
 

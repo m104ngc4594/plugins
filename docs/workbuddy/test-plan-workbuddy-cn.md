@@ -1,7 +1,7 @@
 # 国内版测试方案（WorkBuddy 5.13.2）
 
-被测产物：`harness/pstack/workbuddy-cn/`（插件清单 `.codebuddy-plugin/plugin.json`，59 个 skill，适配器 `docs/harness/workbuddy-cn.md`）。
-配置根：`~/.workbuddy`。安装会新增 `~/.workbuddy/plugins/cache/local/pstack/0.15.51/`，不改动已有插件缓存；回滚时删除该目录并去掉 `enabledPlugins` 中的 `pstack@local`。
+被测产物：`harness/pstack/workbuddy-cn/`（插件清单 `.codebuddy-plugin/plugin.json`，59 个 skill，适配器源文件 `docs/harness/workbuddy-cn.md`，并内嵌到 22 个 skill 的 `references/workbuddy-adapter.md`）。
+配置根：`~/.workbuddy`。本方案不改动已有插件缓存；安装只在 `~/.workbuddy/skills/` 下新增 59 个 skill 目录（回滚时删除这 59 个目录）。
 
 ## 0. 前置检查（无需安装）
 
@@ -29,6 +29,8 @@ ls ~/.workbuddy/skills | wc -l
 - 技能页能看到 59 个 pstack skill，`~/.workbuddy/.skill-list-cache.json` 中它们的 `source` 为 `userSettings`，`filePath` 指向 `~/.workbuddy/skills/<name>/SKILL.md`。
 - 不出现 `make-bot-ui`。
 - 若在技能页关闭某个 skill，它只是不再被列出，磁盘文件仍在（`settings.json` 的 `skillOverrides`）。
+- 引用适配器的 22 个 skill 目录下都有 `references/workbuddy-adapter.md`（如 `~/.workbuddy/skills/how/references/workbuddy-adapter.md`），内容与 `harness/pstack/workbuddy-cn/docs/harness/workbuddy-cn.md` 一致；`SKILL.md` 中写的是 `references/workbuddy-adapter.md`，不再出现 `../../docs/harness/`。
+- `~/.workbuddy/docs/harness/` 即使不存在也不影响任何 skill 读取适配器（只复制了 `skills/` 时的真实状态）。
 - 不要同时保留旧版本同名目录，否则同名 skill 会出现两份。
 
 ## 2. skill 发现与调用
@@ -39,6 +41,8 @@ ls ~/.workbuddy/skills | wc -l
 验收：
 - 按 skill 名调用成功；不依赖 `/poteto-mode` 斜杠写法（国内版无 pstack 斜杠命令）。
 - 技能页开启/关闭后行为符合预期（关闭即不列出）。
+- 调用 `how` 时，`SKILL.md` 首段的 `references/workbuddy-adapter.md` 能在 skill 目录内读到，不报 `docs/harness/workbuddy-cn.md` 缺失。
+- `poteto-help` 里不再有指向 `../../docs/guide/*.md` 或 `../../README.md` 的失效链接。
 
 ## 3. 模型自选行为
 

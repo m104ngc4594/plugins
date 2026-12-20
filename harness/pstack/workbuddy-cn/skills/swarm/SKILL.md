@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Swarm
 
-Read [the WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) first: it defines the task card and the multi-conversation protocol this skill runs on.
+Read [the WorkBuddy adapter](references/workbuddy-adapter.md) first: it defines the task card and the multi-conversation protocol this skill runs on.
 
 ## Start
 

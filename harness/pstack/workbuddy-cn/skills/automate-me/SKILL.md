@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Automate me
 
-In WorkBuddy, read [the WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
+In WorkBuddy, read [the WorkBuddy adapter](references/workbuddy-adapter.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 

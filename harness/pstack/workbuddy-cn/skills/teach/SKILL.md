@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Teach
 
-In WorkBuddy, read [the WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
+In WorkBuddy, read [the WorkBuddy adapter](references/workbuddy-adapter.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.
 
 **You explain what a thing is, how it works, and why it's built that way, in one plain account at the person's pace. The goal is that they understand it, not that you change anything.**
 

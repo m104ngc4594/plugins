@@ -39,17 +39,17 @@ When no override file exists and it matters, ask whether the user wants to pick 
 2. Run [`setup-pstack`](../setup-pstack/SKILL.md). It explains that every role runs on the conversation's model, asks for a reasoning budget and per-role models only if the user wants overrides, and writes `.workbuddy/pstack-models.json` only then. It also offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with the `poteto-mode` skill, a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user invokes a skill. The [README](../../README.md) and [guide page 1](../../docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing changes nothing until the user invokes a skill. The README and guide page 1 have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on separate conversations and review panels. Rerun `setup-pstack` and pick a smaller budget or cheaper models. A role set to `session` runs on the chat's own model, so it costs whatever that model costs. A shorter panel list runs fewer conversations, one for each entry. Save `poteto-mode` for work that needs rigor.
 
-This copy targets WorkBuddy. The [WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) maps the Cursor names in these skills, and a step that needs a feature WorkBuddy lacks is rewritten to a WorkBuddy equivalent or skipped with a one-line note.
+This copy targets WorkBuddy. The [WorkBuddy adapter](references/workbuddy-adapter.md) maps the Cursor names in these skills, and a step that needs a feature WorkBuddy lacks is rewritten to a WorkBuddy equivalent or skipped with a one-line note.
 
 WorkBuddy reads the same Agent Skills format. Steps that used to hand work to another agent now hand a task card to a separate conversation the user opens, and the resume protocol becomes a resume line at the end of each round. The adapter defines both.
 
 ## Start a task with `poteto-mode`
 
-`poteto-mode` matches the task to a playbook, copies the playbook's steps into the task list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-poteto-mode.md) has examples.
+`poteto-mode` matches the task to a playbook, copies the playbook's steps into the task list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. Guide page 2 has examples.
 
 Whether `poteto-mode` stays on depends on how the user starts it:
 
@@ -57,7 +57,7 @@ Whether `poteto-mode` stays on depends on how the user starts it:
 - WorkBuddy has no custom modes. Start each new task by invoking `poteto-mode`, and ask for it again when the style stops applying.
 - In a long chat, "new task" makes the skill match a fresh playbook.
 
-Link the [WorkBuddy adapter](../../docs/harness/workbuddy-cn.md) when this comes up. `poteto-mode` uses the worker persona card in `skills/poteto-mode/references/worker-persona.md` for the conversations its playbook steps open. Paste that card into any task card that should follow the same style.
+Link the [WorkBuddy adapter](references/workbuddy-adapter.md) when this comes up. `poteto-mode` uses the worker persona card in `skills/poteto-mode/references/worker-persona.md` for the conversations its playbook steps open. Paste that card into any task card that should follow the same style.
 
 ## Pick a skill
 
@@ -129,11 +129,11 @@ Playbooks are step lists inside `poteto-mode`, not skills, so they have no slash
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
-Without `poteto-mode`, a phrase such as "babysit this pr" can start another installed skill for the same job instead. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+Without `poteto-mode`, a phrase such as "babysit this pr" can start another installed skill for the same job instead. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. Guide page 6 covers opening, babysitting, and landing a PR.
 
 pstack has no planning skill. WorkBuddy's plan mode works alongside it. For work that spans phases or stacked PRs, asking `poteto-mode` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `architect` settles it in code first.
 
-Principles are one-rule skills that `poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule skills that `poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. Guide page 8 lists them.
 
 ## Fix a run that went wrong
 
@@ -145,10 +145,10 @@ Principles are one-rule skills that `poteto-mode` reads and cites in its replies
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Ask for it by name, or let `poteto-mode` reach it from a playbook step. It doesn't run every skill. |
 | Parallel conversations overwrote each other | Give each conversation its own `git worktree`. |
-| An overnight run moved but finished nothing | The resume protocol needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
+| An overnight run moved but finished nothing | The resume protocol needs a check that can pass or fail, not a duration. See guide page 7. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](../../docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
+For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. Guide page 10 has more pitfalls and the recipes worth copying.
 
 ## Make pstack my own
 
@@ -157,7 +157,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 - `poteto-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
-[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
+Guide page 9 covers each of these.
 
 ## Reply
 
