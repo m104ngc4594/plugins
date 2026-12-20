@@ -1,0 +1,96 @@
+# 国内版测试方案（WorkBuddy 5.13.2）
+
+被测产物：`harness/pstack/workbuddy-cn/`（插件清单 `.codebuddy-plugin/plugin.json`，59 个 skill，适配器 `docs/harness/workbuddy-cn.md`）。
+配置根：`~/.workbuddy`。安装会新增 `~/.workbuddy/plugins/cache/local/pstack/0.15.51/`，不改动已有插件缓存；回滚时删除该目录并去掉 `enabledPlugins` 中的 `pstack@local`。
+
+## 0. 前置检查（无需安装）
+
+```bash
+cd /Users/zhoupeng/dev/plugins
+node scripts/generate-pstack-harness-trees.mjs --check
+node scripts/validate-plugins.mjs
+```
+
+验收：两条命令都退出 0。
+
+## 1. 安装
+
+**路线 A（插件）**
+
+1. 复制 `harness/pstack/workbuddy-cn/` 到 `~/.workbuddy/plugins/cache/local/pstack/0.15.51/`。
+2. 在 `~/.workbuddy/plugins/installed_plugins.json` 的 `plugins` 里加 `"pstack@local": [{ "scope": "user", "installPath": "<上一步路径>", "version": "0.15.51" }]`。
+3. 在 `~/.workbuddy/settings.json` 的 `enabledPlugins` 里加 `"pstack@local": true`。
+4. 重启 WorkBuddy，打开插件页确认 `pstack` 已启用。
+
+**路线 B（用户级 skill，兜底）**
+
+```bash
+for d in harness/pstack/workbuddy-cn/skills/*/; do cp -R "$d" ~/.workbuddy/skills/; done
+```
+
+验收：
+- 技能页能看到 59 个 pstack skill，且 `~/.workbuddy/.skill-list-cache.json` 中它们的 `source` 为 `userSettings`（路线 B）或来自插件（路线 A）。
+- 不出现 `make-bot-ui`。
+- 若在技能页关闭某个 skill，它只是不再被列出，磁盘文件仍在（`settings.json` 的 `skillOverrides`）。
+
+## 2. skill 发现与调用
+
+1. 新开对话，输入：`用 poteto-mode skill 分析这个仓库的测试结构`。
+2. 观察是否加载 `poteto-mode`，回复是否遵循多对话协议。
+
+验收：
+- 按 skill 名调用成功；不依赖 `/poteto-mode` 斜杠写法（国内版无 pstack 斜杠命令）。
+- 技能页开启/关闭后行为符合预期（关闭即不列出）。
+
+## 3. 模型自选行为
+
+1. 创建 `.workbuddy/pstack-models.json`（项目级），内容同国际版方案。
+2. 调用 `setup-pstack`，确认它读取该文件、不写 rules 文件、不写 `~/.workbuddy` 下的全局文件（除非用户要求用户级）。
+3. 用国内版模型选择器里的真实 slug（如 `deep-model`、`glm-5.4`、`kimi-k3.1-pro`）覆盖某角色，确认被接受；用 `claude-opus-5-5-xhigh-fast`、`gpt-6-astra` 等国内版不存在的 slug，确认被拒绝并重置为 `session`。
+4. 删除配置文件后调用 `setup-pstack`，确认只说明默认跟随会话模型、不落盘。
+
+验收：
+- 默认全部为 `session`；产物不含 `claude-*`、`gpt-*`、`gemini-*`、`grok-*`。
+- 国内版三档 `fast-model`/`balanced-model`/`deep-model` 被视为合法 slug，但默认仍写 `session`。
+- 不读取也不写入 `~/.workbuddy/models.json` 里的自定义模型密钥（适配器只把它们视为「选择器里可选的模型」）。
+
+## 4. 单 Agent 多对话筛选流程
+
+1. 在测试仓库调用 `arena`，给可评分任务。
+2. 确认主对话输出 2 张任务卡、rubric、输出路径 `pstack-runs/<日期>-<slug>/candidates/<id>.md`。
+3. 用户新开 2 个对话分别粘贴任务卡（可在每个对话的模型选择器里选不同模型），写结果到指定路径。
+4. 主对话按 rubric 打分并写 `decision.md`。
+
+验收：
+- 不调用子代理工具；不阻塞；`decision.md` 含逐条打分、base、graft、reject。
+- 抽查 `interrogate`、`swarm` 的同类流程。
+
+## 5. 路径与历史记录映射
+
+调用 `recall` / `session-pickup`，确认读取 `~/.workbuddy/projects/<slug>/*.jsonl`，而不是 `agent-transcripts`；只读当前工作区目录。
+
+## 6. 跳过项与改写项
+
+| 项 | 预期行为 | 验收 |
+| --- | --- | --- |
+| `make-bot-ui` | 不存在 | 技能列表无此项；`SKIPPED.md` 有记录 |
+| `/loop` | 续跑协议 | `autonomous-run` 末尾有 `NEXT:` 行 |
+| Bugbot | 普通 PR review 线程 | `babysit` 用 `gh` 或 GitHub 连接器 |
+| benny | 定时任务模板 | 说明国内版定时任务可本地/项目/云端运行、可推企业微信；**明确写出国内版市场没有 Slack 连接器**，需换成企微/飞书/钉钉并改两处通道调用 |
+| `cursor-team-kit` | `/deslop`→`unslop`，去掉 control-* | 生成物无 `control-ui`/`control-cli` |
+| `agents/` | 不生成 | 角色卡在两处 references 下 |
+| Worktree | 用 `git worktree` 或应用内 Worktree Task | 两处均可被 `git worktree list` 看到 |
+
+## 7. 国内版特有检查
+
+- 适配器与 skill 中的配置根必须是 `~/.workbuddy`（不是 `~/.workbuddy-ai`）。
+- 定时任务说明需覆盖国内版三种来源（本地/项目/云端）与企微推送；说明云端任务不能驱动本地 checkout。
+- 连接器差异：国内版市场没有 `slack-mcp`，benny 文档必须写明替换方式。
+
+## 8. 回归
+
+`node scripts/generate-pstack-harness-trees.mjs --check` 与 `node scripts/validate-plugins.mjs` 均通过。
+
+## 9. 本环境无法自动验证的部分
+
+- 应用内真实技能发现、插件页启用、技能页开关、模型选择器、定时任务触发、企微推送：需人工在 WorkBuddy 国内版执行。

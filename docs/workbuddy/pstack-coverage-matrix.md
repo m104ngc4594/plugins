@@ -196,3 +196,27 @@
 | D17 | agents/ 目录 | 不生成 `agents/`，改为 `references/` 角色卡 | 保留 `agents` 字段等于仍依赖子代理 |
 | D18 | 生成器术语扫描范围 | 扫 `*.md`（skills/agents/playbooks/docs/guide/README）+ 跳过 `scripts/`、`assets/`；新增 WorkBuddy 术语集与「未映射即失败」 | 扫描过宽会产生代码关键字误报 |
 | D19 | 校验器 ajv 依赖 | 在仓库根加临时 `package.json` 或把 ajv 装到 `scripts/node_modules`；不改 pstack | 无法跑 `validate-plugins.mjs`，manifest 版本一致性只能人工核对 |
+
+## 6. 决策结果（2026-12-20 确认）
+
+| 编号 | 结论 |
+| --- | --- |
+| D1 | 多对话产物落盘到项目目录 `pstack-runs/<YYYY-MM-DD>-<slug>/`（`candidates/`、`decision.md`） |
+| D2 | 模型默认按会话手动选择（`session`）；`.workbuddy/pstack-models.json` 只是 pstack skill 读取的约定文件，WorkBuddy 本身不读它；仅在用户要求覆盖时由 `setup-pstack` 写入 |
+| D3 | 删除具体 slug 表；`setup-pstack` 列出当前会话模型选择器里的模型让用户选 |
+| D4 | todolist → `TaskCreate`/`TaskUpdate`/`TaskList` |
+| D5 | `/loop` 保留并改写为续跑协议（`NEXT:` 行） |
+| D6 | Bugbot 保留并改写为通用 PR review 线程 triage（`references/review-triage.md`） |
+| D7 | benny 保留并降级为定时任务提示词模板 + `benny-config/state.json`；`make-bot-ui` 跳过并在 `SKIPPED.md` 记录 |
+| D8 | cloud/worktree/resume 统一改写为本地 `git worktree` + 多对话 + 交接文件 |
+| D9 | `agent-transcripts` 映射为 `<config>/projects/<slug>/*.jsonl` |
+| D10 | `/deslop`→`unslop`；`control-ui`/`control-cli` 去掉 |
+| D11 | Custom Modes 跳过，改为显式调用 `poteto-mode` |
+| D12 | 统一写「调用 `<name>` skill」，不承诺 `/name` |
+| D13 | 保留 `disable-model-invocation`，移除 `icon`/`color` |
+| D14 | 交付插件目录（`.codebuddy-plugin/plugin.json` + 59 skills），并附复制到 `<config>/skills/` 的兜底步骤 |
+| D15 | 不依赖项目级 skill 目录，文档列为待实测 |
+| D16 | guide 随树生成并做定点改写，不整页重写 |
+| D17 | 不生成 `agents/`，改为两份 references 角色卡 |
+| D18 | 生成器扫描 `*.md`，跳过 `scripts/`、`assets/`；残留术语或子代理调用直接 FAIL |
+| D19 | 在 `scripts/` 下安装 ajv/ajv-formats（`scripts/package.json`），并扩展校验覆盖两端 `.codebuddy-plugin/plugin.json` |

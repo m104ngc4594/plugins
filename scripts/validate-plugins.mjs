@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { readFileSync, existsSync } from "fs";
+import { readFileSync, existsSync, readdirSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import Ajv from "ajv";
@@ -144,7 +144,53 @@ for (const [pluginDir, name] of sources) {
   }
 }
 
-// 3. Report results
+// 3. Validate the generated WorkBuddy trees
+const pstackManifest = resolve(root, "pstack/plugin.json");
+const pstackVersion = existsSync(pstackManifest) ? loadJSON(pstackManifest).version : undefined;
+for (const tree of ["workbuddy-ai", "workbuddy-cn"]) {
+  const treeDir = resolve(root, "harness/pstack", tree);
+  const manifestPath = resolve(treeDir, ".codebuddy-plugin/plugin.json");
+  if (!existsSync(manifestPath)) {
+    fail(`${tree}: missing .codebuddy-plugin/plugin.json`);
+    continue;
+  }
+  const manifest = loadJSON(manifestPath);
+  if (manifest.name !== "pstack") fail(`${tree}: plugin.json name is "${manifest.name}", expected "pstack"`);
+  if (manifest.version !== pstackVersion) {
+    fail(`${tree}: plugin.json version ${manifest.version} does not match pstack/plugin.json version ${pstackVersion}`);
+  }
+  if (!Array.isArray(manifest.skills) || manifest.skills.length === 0) {
+    fail(`${tree}: plugin.json skills must be a non-empty array`);
+    continue;
+  }
+  const listed = new Set();
+  for (const entry of manifest.skills) {
+    const skillDir = resolve(treeDir, entry);
+    const skillFile = resolve(skillDir, "SKILL.md");
+    if (!existsSync(skillFile)) {
+      fail(`${tree}: plugin.json lists ${entry}, which has no SKILL.md`);
+      continue;
+    }
+    const folder = entry.replace(/^\.\/skills\//, "");
+    listed.add(folder);
+    const frontmatter = readFileSync(skillFile, "utf-8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+    const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
+    if (name !== folder) fail(`${tree}: ${entry}/SKILL.md has name ${JSON.stringify(name ?? "")}, not ${folder}`);
+  }
+  const skillsDir = resolve(treeDir, "skills");
+  if (existsSync(skillsDir)) {
+    for (const folder of readdirSync(skillsDir)) {
+      if (existsSync(resolve(skillsDir, folder, "SKILL.md")) && !listed.has(folder)) {
+        fail(`${tree}: skills/${folder} exists but is not listed in .codebuddy-plugin/plugin.json`);
+      }
+    }
+  }
+  for (const field of ["name", "version", "description", "skills"]) {
+    if (manifest[field] === undefined) fail(`${tree}: plugin.json is missing ${field}`);
+  }
+}
+
+// 4. Report results
 if (errors > 0) {
   console.error(`\nValidation failed with ${errors} error(s).`);
   process.exit(1);
