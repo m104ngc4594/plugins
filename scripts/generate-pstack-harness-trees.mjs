@@ -47,6 +47,7 @@ const TERMS = [
   { key: "~/.cursor/plugins/", re: /\.cursor\/plugins|\.cursor-plugin/ },
   { key: ".cursor/rules/", re: /\.cursor\/rules|always-applied rule/ },
   { key: "agent-transcripts", re: /agent-transcripts|\.cursor\/projects/ },
+  { key: ".cursor/", re: /\.cursor\// },
   { key: "Cursor-only features", re: /Bugbot|Cursor [Aa]utomation|cursor\.(sh|com)\/automations|[Cc]loud [Aa]gent|built-in PR tool/ },
 ];
 const ROUTE_KEY = "Run another pstack skill";
@@ -164,6 +165,272 @@ for (const [path, entry] of files) {
 for (const link of dangling) console.log(`FAIL ${link}`);
 if (dangling.length > 0) process.exit(1);
 
+// ---------------------------------------------------------------------------
+// WorkBuddy trees
+// ---------------------------------------------------------------------------
+
+const WB_DIR = join(ROOT, "workbuddy", "pstack");
+const WB_SKIP = new Set(["make-bot-ui"]);
+const WB_DROP = new Set(["skills/poteto-mode/references/bugbot-triage.md"]);
+const WB_CONFIGS = [
+  { id: "workbuddy-ai", adapter: "docs/harness/workbuddy-ai.md", configRoot: "~/.workbuddy-ai", app: "WorkBuddy AI 5.12.5 (international build)" },
+  { id: "workbuddy-cn", adapter: "docs/harness/workbuddy-cn.md", configRoot: "~/.workbuddy", app: "WorkBuddy 5.13.2 (China build)" },
+];
+
+// Every Cursor-only name that must not survive into a WorkBuddy tree. Each key must also appear in both adapters.
+const WB_TERMS = [
+  { key: "`Task`", re: /`Task`|\bTask (tool|subagent|call)\b/ },
+  { key: "subagent", re: /\bsubagents?\b|subagent_type/ },
+  { key: "generalPurpose", re: /generalPurpose/ },
+  { key: "poteto-agent", re: /poteto-agent/ },
+  { key: "comment-sicko", re: /comment-sicko/ },
+  { key: "`AskQuestion`", re: /AskQuestion/ },
+  { key: "todolist", re: /\btodo ?list\b|\bTodoWrite\b/i },
+  { key: "`run_in_background: true`", re: /run_in_background/ },
+  { key: "`cloud_base_branch`", re: /cloud_base_branch/ },
+  { key: "`environment: \"cloud\"`", re: /environment: "(cloud|local)"/ },
+  { key: "`readonly: true`", re: /readonly: (true|false)/ },
+  { key: "`file_attachments`", re: /file_attachments/ },
+  { key: "`resume`", re: /`resume`/ },
+  { key: "claude-", re: /\bclaude-(?:opus|fable|sonnet|haiku)-\d/ },
+  { key: "gemini-", re: /\bgemini-\d/ },
+  { key: "grok-", re: /\bgrok-\d/ },
+  { key: "gpt-", re: /\bgpt-\d/ },
+  { key: "inherit-parent", re: /inherit-parent/ },
+  { key: "pstack-models.mdc", re: /pstack-models\.mdc/ },
+  { key: ".cursor/skills/", re: /\.cursor\/skills/ },
+  { key: "~/.cursor/plugins/", re: /\.cursor\/plugins|\.cursor-plugin/ },
+  { key: ".cursor/rules/", re: /\.cursor\/rules|always-applied rule/ },
+  { key: "agent-transcripts", re: /agent-transcripts|\.cursor\/projects/ },
+  { key: ".cursor/", re: /\.cursor\// },
+  { key: "Cursor-only features", re: /Bugbot|Cursor [Aa]utomation|cursor\.(sh|com)\/automations|[Cc]loud [Aa]gent|built-in PR tool/ },
+  { key: "`/loop`", re: /`?\/loop\b/ },
+  { key: "`/deslop`", re: /\/deslop\b/ },
+  { key: "cursor-team-kit", re: /cursor-team-kit/ },
+  { key: "control-ui", re: /control-ui/ },
+  { key: "control-cli", re: /control-cli/ },
+  { key: "create-skill", re: /\bcreate-skill\b/ },
+  { key: "Custom Modes", re: /Custom Modes?/ },
+  { key: "Opus 5.5", re: /\bOpus 5\.5\b/ },
+  { key: "Fable 5.2", re: /\bFable 5\.2\b/ },
+  { key: "Gemini 4 Neon", re: /Gemini 4 Neon/ },
+];
+
+const SLASH_NAMES = skills.join("|");
+
+// Rewrites applied to every markdown file in a WorkBuddy tree, in order, after exact rewrites.
+const WB_GENERIC = [
+  // Model slugs and prose model names become the session model.
+  [/\b(?:claude-(?:opus|fable|sonnet|haiku)-\d[a-z0-9.-]*|gemini-\d[a-z0-9.-]*|grok-\d[a-z0-9.-]*|gpt-\d[a-z0-9.-]*)\b/g, "session"],
+  [/\b(?:Opus 5\.5|Fable 5\.2|Gemini 4 Neon)\b/g, "the session model"],
+  // Tool names.
+  [/`?AskQuestion`?/g, "`AskUserQuestion`"],
+  [/\bOpen a todolist\b/g, "Open a task list (`TaskCreate`)"],
+  [/\bthe todolist tool\b/g, "the task list tools (`TaskCreate`, `TaskUpdate`, `TaskList`)"],
+  [/\btodolist tool\b/g, "task list tools"],
+  [/\btodolist\b/gi, "task list"],
+  [/\btodos\b/g, "tasks"],
+  // Paths.
+  [/\.cursor\/automations\/benny\//g, "benny/"],
+  [/\.cursor\/benny\//g, "benny-config/"],
+  [/~\/\.cursor\/rules\/pstack-models\.mdc/g, "{{CONFIG_ROOT}}/pstack-models.json"],
+  [/~\/\.cursor\/skills\//g, "{{CONFIG_ROOT}}/skills/"],
+  [/~\/\.cursor\/projects\//g, "{{CONFIG_ROOT}}/projects/"],
+  [/~\/\.cursor\/plugins\//g, "{{CONFIG_ROOT}}/plugins/"],
+  [/\.cursor\/rules\/pstack-models\.mdc/g, ".workbuddy/pstack-models.json"],
+  [/\.cursor\/rules\/\*\*/g, ".workbuddy/pstack-models.json"],
+  [/\.cursor\/rules\//g, ".workbuddy/"],
+  [/\.cursor\/skills\//g, ".workbuddy/skills/"],
+  [/\.cursor\/worktrees\//g, "~/WorkBuddy/Worktrees/"],
+  [/\.cursor\/automations\//g, "WorkBuddy Automation"],
+  [/~\/\.cursor\/projects/g, "{{CONFIG_ROOT}}/projects"],
+  [/agent-transcripts\/?<uuid>\/<uuid>\.jsonl/g, "<uuid>.jsonl"],
+  [/agent-transcripts\//g, ""],
+  // Skills and commands that live elsewhere in WorkBuddy.
+  [/\bcreate-skill\b/g, "skill-creator"],
+  [/`\/deslop`|\/deslop\b/g, "`unslop`"],
+  [/`\/loop`/g, "the resume protocol"],
+  [/Cursor's the resume protocol(?: command)?/g, "the resume protocol"],
+  [/Cursor's the resume protocol(?: command)?/g, "the resume protocol"],
+  [/\bcursor-team-kit\b/g, "the Cursor team kit"],
+  // Slash invocation becomes a skill name.
+  [new RegExp(`(?<![\\w./~-])/(${SLASH_NAMES})(?![\\w-])`, "g"), "$1"],
+  [/\btodo list\b/gi, "task list"],
+  [/references\/bugbot-triage\.md/g, "references/review-triage.md"],
+
+  // Subagent mechanics become the multi-conversation protocol.
+  [/\bSpawn (?:a|one) (`Task` )?subagent with `subagent_type: "[^"]+"`(?: and `readonly: true`)?\b/g, "Open a separate conversation"],
+  [/\bSpawn (?:a|one) (`Task` )?subagent with `subagent_type: [^`]+`(?: and `readonly: true`)?\b/g, "Open a separate conversation"],
+  [/\bSpawn (?:a|one) (`Task` )?subagent\b/g, "Open a separate conversation"],
+  [/\bSpawn (N|one|two|three|four|\d+) (?:parallel )?(?:adversaries|workers|reviewers|investigators)\b/g, "Open $1 separate conversations"],
+  [/\bSpawn (?:all )?N (?:parallel )?(?:workers|subagents|candidates)\b/g, "Open N separate conversations"],
+  [/\bspawn (?:a|one) subagent\b/g, "open a separate conversation"],
+  [/\bspawn (N|one|two|three|four|\d+) (?:parallel )?(?:adversaries|workers|reviewers|investigators)\b/g, "open $1 separate conversations"],
+  [/\bspawn (?:all )?N (?:parallel )?(?:workers|subagents|candidates)\b/g, "open N separate conversations"],
+  [/\bspawns (?:a|one) subagent\b/g, "opens a separate conversation"],
+  [/\bsubagents\b/g, "separate conversations"],
+  [/\bsubagent's\b/g, "separate conversation's"],
+  [/\bsubagent\b/g, "separate conversation"],
+  [/\bTask tool\b/g, "conversation handoff"],
+  [/\bTask call\b/g, "conversation handoff"],
+  [/`Task`/g, "a separate conversation"],
+  [/`subagent_type: [^`]*`/g, ""],
+  [/`readonly: true`/g, "read only"],
+  [/\bPick each (?:subagent's|separate conversation's) reasoning level for the job, per the Subagents section(?: of the \*\*poteto-mode\*\* skill)?\.?\s*/g, ""],
+  [/\bthe Subagents section\b/g, "the Working across conversations section"],
+];
+
+// Exact rewrites for sentences the generic rules would mangle. Each one must match or the build fails.
+const WB_EXACT = [];
+
+function rewriteWorkbuddy(text, cfg) {
+  let out = text.replaceAll("{{CONFIG_ROOT}}", cfg.configRoot).replaceAll("{{ADAPTER_PATH}}", cfg.adapter);
+  for (const [re, replacement] of WB_GENERIC) out = out.replace(re, replacement);
+  return out;
+}
+
+const WB_README = (cfg) => `# pstack for ${cfg.app}
+
+This folder is generated from \`pstack/\`, \`workbuddy/pstack/\` (the files pstack ships only for WorkBuddy), and \`pstack/${cfg.adapter}\`. Do not edit it by hand.
+
+Run \`${COMMAND}\` from the repository root after editing those sources and commit the result.
+
+## What is different from upstream pstack
+
+- Every role model defaults to \`session\`: the model picked in WorkBuddy's model selector for the conversation. \`setup-pstack\` writes \`.workbuddy/pstack-models.json\` (project) or \`${cfg.configRoot}/pstack-models.json\` (user) only when the user asks to override a role.
+- No subagents. Steps that used to spawn one hand a task card to a separate conversation the user opens, then score and merge the results under \`pstack-runs/\`. The protocol is in \`${cfg.adapter}\`.
+- \`make-bot-ui\` is not shipped. See \`SKIPPED.md\`.
+
+## Install
+
+Plugin route: in WorkBuddy, open the plugin page, add this folder as a local plugin, and enable \`pstack\`. The manifest is \`.codebuddy-plugin/plugin.json\` and lists all ${skills.length - WB_SKIP.size} skills.
+
+Fallback route: copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\`. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`.
+`;
+
+const WB_SKIPPED = `# Skipped and degraded in the WorkBuddy tree
+
+## Not shipped
+
+- \`make-bot-ui\` (skill): builds a page whose buttons wake a Cursor Grok Bot over a webhook routine and asks the user for a sender key. WorkBuddy has no routine webhook and no secret request, in either build. The upstream skill stays at https://github.com/cursor/plugins/blob/main/pstack/skills/make-bot-ui/SKILL.md.
+
+## Rewritten, not removed
+
+- \`agents/poteto-agent.md\` and \`agents/comment-sicko.md\` are not shipped as agents. Their content lives as role cards: \`skills/poteto-mode/references/worker-persona.md\` and \`skills/no-comments/references/comment-reviewer.md\`.
+- Subagent steps in skills and playbooks are rewritten to the multi-conversation protocol in the adapter. No step spawns a subagent.
+- \`/loop\` is rewritten to a resume protocol: the reply ends with a \`NEXT:\` line and the user or a WorkBuddy Automation continues it.
+- Bugbot review threads are handled as ordinary PR review threads through \`gh\` or the GitHub connector.
+- \`cursor-team-kit\`'s \`/deslop\` is rewritten to the \`unslop\` skill. \`control-cli\` and \`control-ui\` are dropped; verification uses the project's own verification skill or a manual run.
+- Cursor Automations in \`automations/benny/\` are rewritten to WorkBuddy Automation prompt templates with state kept in a repo file. There is no webhook trigger and no secret request.
+- Custom Modes are replaced by invoking the \`poteto-mode\` skill at the start of a conversation.
+`;
+
+function buildWorkbuddy(cfg) {
+  const wbProblems = [];
+  const tree = cfg.id;
+  const adapterText = readFileSync(join(PSTACK, cfg.adapter), "utf8");
+  for (const term of WB_TERMS) {
+    if (!adapterText.includes(term.key)) wbProblems.push(`${tree} adapter has no row for ${term.key}`);
+  }
+  const wbSkills = skills.filter((skill) => !WB_SKIP.has(skill));
+  const files = new Map();
+  const add = (abs) => files.set(relative(PSTACK, abs), file(abs));
+  for (const skill of wbSkills) for (const path of walk(join(SKILLS, skill))) add(path);
+  for (const path of walk(join(PSTACK, GUIDE))) add(path);
+  for (const path of walk(join(PSTACK, "automations", "benny"))) add(path);
+  for (const path of WB_DROP) files.delete(path);
+  add(join(PSTACK, "README.md"));
+  add(join(PSTACK, "LICENSE"));
+  add(join(PSTACK, cfg.adapter));
+  for (const path of walk(WB_DIR)) files.set(relative(WB_DIR, path), file(path));
+
+  const exact = WB_EXACT.filter((rule) => rule.tree === undefined || rule.tree === tree);
+  for (const [path, entry] of files) {
+    if (!path.endsWith(".md")) continue;
+    let text = entry.bytes.toString("utf8").replaceAll("{{CONFIG_ROOT}}", cfg.configRoot).replaceAll("{{ADAPTER_PATH}}", cfg.adapter);
+    for (const rule of exact) {
+      if (rule.file !== "*" && rule.file !== path) continue;
+      if (!text.includes(rule.find)) {
+        wbProblems.push(`${tree} exact rewrite for ${rule.file} no longer matches: ${rule.find.slice(0, 60)}`);
+        continue;
+      }
+      text = text.split(rule.find).join(rule.replace);
+    }
+    if (path !== cfg.adapter) text = rewriteWorkbuddy(text, cfg);
+    entry.bytes = Buffer.from(text);
+  }
+
+  const line =
+    `In WorkBuddy, read [the WorkBuddy adapter](../../${cfg.adapter}) once per session before you follow this skill. ` +
+    "It maps the Cursor names in pstack skills to WorkBuddy and defines the multi-conversation protocol that replaces subagents.";
+  for (const skill of wbSkills) {
+    const path = `skills/${skill}/SKILL.md`;
+    const text = files.get(path).bytes.toString("utf8");
+    if (text.includes(cfg.adapter) || classes.get(skill).usesCursorNames.size === 0) continue;
+    if (!/^# /m.test(text)) {
+      wbProblems.push(`${tree} ${path} uses Cursor names but has no H1 for the adapter line`);
+      continue;
+    }
+    files.set(path, { bytes: Buffer.from(text.replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`)), executable: files.get(path).executable });
+  }
+
+  for (const [path, entry] of files) {
+    if (!path.endsWith(".md")) continue;
+    const text = entry.bytes.toString("utf8").replace(LINK, (link, href) => {
+      const target = resolve(path, href);
+      if (!target || target.split("/")[0] === ".." || has(files, target)) return link;
+      const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
+      return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
+    });
+    entry.bytes = Buffer.from(text);
+  }
+
+  const upstream = JSON.parse(readFileSync(join(PSTACK, "plugin.json"), "utf8"));
+  const manifest = {
+    name: upstream.name,
+    displayName: upstream.name,
+    version: upstream.version,
+    description: upstream.description,
+    author: upstream.author,
+    homepage: upstream.homepage,
+    repository: upstream.repository,
+    license: upstream.license,
+    keywords: upstream.keywords.filter((keyword) => keyword !== "subagents"),
+    skills: wbSkills.sort().map((skill) => `./skills/${skill}`),
+  };
+  files.set(".codebuddy-plugin/plugin.json", { bytes: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`), executable: false });
+  files.set("README.md", { bytes: Buffer.from(WB_README(cfg)), executable: false });
+  files.set("SKIPPED.md", { bytes: Buffer.from(WB_SKIPPED), executable: false });
+
+  // Residual scan: any Cursor name or subagent call left in a WorkBuddy file fails the build.
+  const exempt = new Set([cfg.adapter, "README.md", "SKIPPED.md"]);
+  for (const [path, entry] of files) {
+    if (!path.endsWith(".md") || exempt.has(path)) continue;
+    const lines = entry.bytes.toString("utf8").split("\n");
+    for (const [index, text] of lines.entries()) {
+      if (text.includes(cfg.adapter)) continue;
+      for (const term of WB_TERMS) {
+        if (term.re.test(text)) wbProblems.push(`harness/pstack/${tree}/${path}:${index + 1} still uses ${term.key}: ${text.trim().slice(0, 200)}`);
+      }
+    }
+    for (const [, href] of entry.bytes.toString("utf8").matchAll(LINK)) {
+      const target = resolve(path, href);
+      if (target && !has(files, target)) wbProblems.push(`harness/pstack/${tree}/${path} links to ${href}, which is not in the tree`);
+    }
+  }
+  return { files, problems: wbProblems };
+}
+
+const wbBuilt = WB_CONFIGS.map((cfg) => ({ cfg, ...buildWorkbuddy(cfg) }));
+const wbProblems = wbBuilt.flatMap(({ problems: list }) => list);
+for (const problem of wbProblems) console.log(`FAIL ${problem}`);
+if (wbProblems.length > 0) process.exit(1);
+
+for (const { cfg, files: treeFiles } of wbBuilt) {
+  rendered.set(`${cfg.id}/README.md`, { bytes: Buffer.from(WB_README(cfg)), executable: false });
+  for (const [path, entry] of treeFiles) rendered.set(`${cfg.id}/${path}`, entry);
+}
+
 if (process.argv.includes("--check")) {
   const onDisk = new Map(existsSync(OUT) ? walk(OUT).map((path) => [relative(OUT, path), file(path)]) : []);
   const drifted = [...new Set([...rendered.keys(), ...onDisk.keys()])].sort().filter((path) => {
@@ -185,4 +452,5 @@ if (process.argv.includes("--check")) {
   }
   const wrapped = [...classes.values()].filter(({ wrap }) => wrap).length;
   console.log(`${skills.length} skills, ${wrapped} SKILL.md files with the adapter line`);
+  for (const { cfg, files: treeFiles } of wbBuilt) console.log(`${cfg.id}: ${treeFiles.size} files`);
 }
