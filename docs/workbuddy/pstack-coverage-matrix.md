@@ -190,7 +190,7 @@
 | D11 | Custom Modes | 跳过，文档写「每次新对话显式调用 poteto-mode」 | — |
 | D12 | skill 触发写法 | 统一写「调用 `<name>` skill」，不承诺 `/name` | 用户按 `/name` 输入可能无效 |
 | D13 | poteto-mode 前端字段 | 保留 `disable-model-invocation`，移除 `icon`/`color` | 保留未知字段可能被校验器拒绝 |
-| D14 | 交付形态 | 两端各生成插件目录（`.codebuddy-plugin/plugin.json` + 59 skills + docs），另附「复制到 `<config>/skills/`」兜底步骤 | 仅复制 skill 目录则没有插件市场入口 |
+| D14 | 交付形态 | 两端各生成一个目录（59 skills + docs + benny），**安装方式只有复制 `skills/` 到 `<config>/skills/`**；`.codebuddy-plugin/plugin.json` 仅作清单供校验脚本核对 | 无插件市场入口；用户需手动复制目录 |
 | D15 | 项目级 skill 目录 | 不依赖，全部走用户级/插件级；文档列为待实测 | 若依赖未验证目录，行为不可预测 |
 | D16 | docs/guide | 随树生成，Cursor 段落插入适配器提示，不整页重写 | 整页重写会与上游漂移 |
 | D17 | agents/ 目录 | 不生成 `agents/`，改为 `references/` 角色卡 | 保留 `agents` 字段等于仍依赖子代理 |
@@ -214,7 +214,7 @@
 | D11 | Custom Modes 跳过，改为显式调用 `poteto-mode` |
 | D12 | 统一写「调用 `<name>` skill」，不承诺 `/name` |
 | D13 | 保留 `disable-model-invocation`，移除 `icon`/`color` |
-| D14 | 交付插件目录（`.codebuddy-plugin/plugin.json` + 59 skills），并附复制到 `<config>/skills/` 的兜底步骤 |
+| D14 | 两端都不支持插件（用户确认）：唯一安装方式是复制 `skills/` 到 `<config>/skills/`；`.codebuddy-plugin/plugin.json` 只作机器可读清单供校验 |
 | D15 | 不依赖项目级 skill 目录，文档列为待实测 |
 | D16 | guide 随树生成并做定点改写，不整页重写 |
 | D17 | 不生成 `agents/`，改为两份 references 角色卡 |

@@ -12,6 +12,6 @@ Run `node scripts/generate-pstack-harness-trees.mjs` from the repository root af
 
 ## Install
 
-Plugin route: in WorkBuddy, open the plugin page, add this folder as a local plugin, and enable `pstack`. The manifest is `.codebuddy-plugin/plugin.json` and lists all 59 skills.
+WorkBuddy has no plugin install in either build. Copy each folder under `skills/` to `~/.workbuddy/skills/` and restart WorkBuddy. WorkBuddy lists a skill at `~/.workbuddy/skills/<name>/SKILL.md`.
 
-Fallback route: copy each folder under `skills/` to `~/.workbuddy/skills/`. WorkBuddy lists a skill at `~/.workbuddy/skills/<name>/SKILL.md`.
+`.codebuddy-plugin/plugin.json` is kept only as a machine-readable inventory of the 59 skills, checked by `node scripts/validate-plugins.mjs`. It is not an install path.

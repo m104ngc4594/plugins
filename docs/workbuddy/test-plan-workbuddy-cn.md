@@ -15,23 +15,21 @@ node scripts/validate-plugins.mjs
 
 ## 1. 安装
 
-**路线 A（插件）**
-
-1. 复制 `harness/pstack/workbuddy-cn/` 到 `~/.workbuddy/plugins/cache/local/pstack/0.15.51/`。
-2. 在 `~/.workbuddy/plugins/installed_plugins.json` 的 `plugins` 里加 `"pstack@local": [{ "scope": "user", "installPath": "<上一步路径>", "version": "0.15.51" }]`。
-3. 在 `~/.workbuddy/settings.json` 的 `enabledPlugins` 里加 `"pstack@local": true`。
-4. 重启 WorkBuddy，打开插件页确认 `pstack` 已启用。
-
-**路线 B（用户级 skill，兜底）**
+两端都不支持插件，唯一安装路线是把 `skills/` 下的 59 个目录复制到用户技能目录：
 
 ```bash
+cd /Users/zhoupeng/dev/plugins
 for d in harness/pstack/workbuddy-cn/skills/*/; do cp -R "$d" ~/.workbuddy/skills/; done
+ls ~/.workbuddy/skills | wc -l
 ```
 
+复制后重启 WorkBuddy。本方案不改动 `~/.workbuddy` 下任何现有插件缓存；回滚时删掉这 59 个目录即可。
+
 验收：
-- 技能页能看到 59 个 pstack skill，且 `~/.workbuddy/.skill-list-cache.json` 中它们的 `source` 为 `userSettings`（路线 B）或来自插件（路线 A）。
+- 技能页能看到 59 个 pstack skill，`~/.workbuddy/.skill-list-cache.json` 中它们的 `source` 为 `userSettings`，`filePath` 指向 `~/.workbuddy/skills/<name>/SKILL.md`。
 - 不出现 `make-bot-ui`。
 - 若在技能页关闭某个 skill，它只是不再被列出，磁盘文件仍在（`settings.json` 的 `skillOverrides`）。
+- 不要同时保留旧版本同名目录，否则同名 skill 会出现两份。
 
 ## 2. skill 发现与调用
 

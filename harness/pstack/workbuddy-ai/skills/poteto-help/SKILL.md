@@ -35,7 +35,7 @@ When no override file exists and it matters, ask whether the user wants to pick 
 
 ## Get set up
 
-1. Install the `pstack` plugin from WorkBuddy's plugin page, or copy each folder under `skills/` into `~/.workbuddy-ai/skills/`.
+1. Copy each folder under `skills/` into `~/.workbuddy-ai/skills/`, then restart WorkBuddy.
 2. Run [`setup-pstack`](../setup-pstack/SKILL.md). It explains that every role runs on the conversation's model, asks for a reasoning budget and per-role models only if the user wants overrides, and writes `.workbuddy/pstack-models.json` only then. It also offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with the `poteto-mode` skill, a goal, and a check that can pass or fail.
 

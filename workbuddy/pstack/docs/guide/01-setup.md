@@ -1,10 +1,10 @@
 # Set up pstack
 
-In this page you install the plugin, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
+In this page you install the skills, pick which models pstack uses, and run your first task. Setup is one copy plus a short conversation.
 
-## Install the plugin
+## Install the skills
 
-WorkBuddy installs pstack as a plugin. Open the plugin page, add this folder as a local plugin, and enable `pstack`. The manifest is `.codebuddy-plugin/plugin.json` and lists every skill. The fallback is to copy each folder under `skills/` into the user skills folder: `~/.workbuddy-ai/skills/` in the international build, `~/.workbuddy/skills/` in the China build.
+WorkBuddy has no plugin install, so copy each folder under `skills/` into the user skills folder: `~/.workbuddy-ai/skills/` in the international build, `~/.workbuddy/skills/` in the China build. Then restart WorkBuddy. WorkBuddy lists a skill at `<skills folder>/<name>/SKILL.md`.
 
 WorkBuddy has no pstack slash commands. Where this guide writes a skill name, ask for that skill by name, for example "use the poteto-mode skill". The [WorkBuddy adapter](../harness/{{ADAPTER_FILE}}) covers the other differences.
 

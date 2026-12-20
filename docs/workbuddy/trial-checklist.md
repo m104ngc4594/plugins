@@ -7,16 +7,13 @@
 - [ ] `node scripts/generate-pstack-harness-trees.mjs --check` → `harness/pstack is up to date.`
 - [ ] `node scripts/validate-plugins.mjs` → `All plugins validated successfully.`
 
-## B. 安装（任选一条路线）
+## B. 安装（两端都不支持插件，只有复制 skills 这一条路线）
 
-- [ ] 路线 A（插件）：
-  - [ ] `mkdir -p <ROOT>/plugins/cache/local/pstack && cp -R <TREE> <ROOT>/plugins/cache/local/pstack/0.15.51`
-  - [ ] `<ROOT>/plugins/installed_plugins.json` 的 `plugins` 增加 `"pstack@local": [{ "scope": "user", "installPath": "<上一步路径>", "version": "0.15.51" }]`
-  - [ ] `<ROOT>/settings.json` 的 `enabledPlugins` 增加 `"pstack@local": true`
-  - [ ] 重启 WorkBuddy，插件页看到 `pstack` 已启用
-- [ ] 路线 B（用户级 skill）：
-  - [ ] `for d in <TREE>/skills/*/; do cp -R "$d" <ROOT>/skills/; done`
-  - [ ] 技能列表出现 59 个 pstack skill，且没有 `make-bot-ui`
+- [ ] `for d in <TREE>/skills/*/; do cp -R "$d" <ROOT>/skills/; done`
+- [ ] `ls <ROOT>/skills | wc -l` 增加 59（国际版原目录为空时即 59）
+- [ ] 重启 WorkBuddy
+- [ ] 技能列表出现 59 个 pstack skill，且没有 `make-bot-ui`
+- [ ] 不保留同名旧目录（避免重复 skill）
 
 ## C. 冒烟（每项一个勾）
 
@@ -39,6 +36,5 @@
 
 ## E. 回滚
 
-- [ ] 删除 `<ROOT>/plugins/cache/local/pstack/`（路线 A）或删除 `<ROOT>/skills/` 下对应 59 个目录（路线 B）
-- [ ] 去掉 `installed_plugins.json` 的 `pstack@local` 与 `settings.json` 的 `enabledPlugins` 项
+- [ ] 删除 `<ROOT>/skills/` 下对应 59 个目录（名字取自 `<TREE>/skills/`）
 - [ ] 删除项目里的 `.workbuddy/pstack-models.json` 与 `pstack-runs/`

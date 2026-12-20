@@ -15,7 +15,7 @@ Ask which repository will run the Automations. The source pack is the directory 
 
 Copy the whole pack. Preserve destination-only files, merge conflicts by hand, and stop when ownership of a file is unclear. The files are read directly from `benny/`; do not add that directory to a plugin manifest or expect its `SKILL.md` files to appear in the skill list.
 
-Check that the pstack skills benny uses (`why`, `tdd`, `unslop`, and the principle skills it names) resolve for the user. They live under `~/.workbuddy-ai/skills/` or `~/.workbuddy/skills/`, or come from the pstack plugin. If one is missing, stop and say which.
+Check that the pstack skills benny uses (`why`, `tdd`, `unslop`, and the principle skills it names) resolve for the user. They live under `~/.workbuddy-ai/skills/` or `~/.workbuddy/skills/`. If one is missing, stop and say which.
 
 ## 2. Adapt the configuration
 

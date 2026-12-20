@@ -64,7 +64,7 @@ the human enters setup by pointing you at this file. benny is not a discovered s
 6. verify that `benny/FOR_AGENTS.md` and `benny/skills/setup-benny/SKILL.md` exist in the target repository.
 7. read and follow `benny/skills/setup-benny/SKILL.md` directly from the target repository.
 
-WorkBuddy has no per-repository plugin settings file. Instead, verify that the pstack skills benny depends on (`why`, `tdd`, `unslop`, and the principle skills it names) are installed for the user under `~/.workbuddy-ai/skills/` or `~/.workbuddy/skills/`, or through the pstack plugin. If any is missing, stop and say which.
+WorkBuddy has no per-repository plugin settings and no plugin install. Verify that the pstack skills benny depends on (`why`, `tdd`, `unslop`, and the principle skills it names) are copied into the user skills folder: `~/.workbuddy-ai/skills/` or `~/.workbuddy/skills/`. If any is missing, stop and say which.
 
 WorkBuddy Automations are created in the app, not by an agent. Do not create or update one yourself. Prepare the filled prompts from `benny/templates/`, then tell the user to create each Automation in the 定时任务 page with the interval the configuration names.
 

@@ -286,7 +286,8 @@ const WB_EXACT = [];
 function rewriteWorkbuddy(text, cfg) {
   let out = text.replaceAll("{{CONFIG_ROOT}}", cfg.configRoot).replaceAll("{{ADAPTER_PATH}}", cfg.adapter);
   for (const [re, replacement] of WB_GENERIC) out = out.replace(re, replacement);
-  return out;
+  // Rules introduce {{CONFIG_ROOT}} tokens, so substitute once more after rewriting.
+  return out.replaceAll("{{CONFIG_ROOT}}", cfg.configRoot).replaceAll("{{ADAPTER_PATH}}", cfg.adapter).replaceAll("{{ADAPTER_FILE}}", cfg.adapter.split("/").pop());
 }
 
 const WB_README = (cfg) => `# pstack for ${cfg.app}
@@ -303,9 +304,9 @@ Run \`${COMMAND}\` from the repository root after editing those sources and comm
 
 ## Install
 
-Plugin route: in WorkBuddy, open the plugin page, add this folder as a local plugin, and enable \`pstack\`. The manifest is \`.codebuddy-plugin/plugin.json\` and lists all ${skills.length - WB_SKIP.size} skills.
+WorkBuddy has no plugin install in either build. Copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\` and restart WorkBuddy. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`.
 
-Fallback route: copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\`. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`.
+\`.codebuddy-plugin/plugin.json\` is kept only as a machine-readable inventory of the ${skills.length - WB_SKIP.size} skills, checked by \`node scripts/validate-plugins.mjs\`. It is not an install path.
 `;
 
 const WB_SKIPPED = `# Skipped and degraded in the WorkBuddy tree

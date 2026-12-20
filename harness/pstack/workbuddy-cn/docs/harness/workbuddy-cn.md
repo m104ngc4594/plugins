@@ -8,7 +8,7 @@ This adapter maps the Cursor names and mechanics in pstack skills to WorkBuddy f
 | --- | --- |
 | App | WorkBuddy 5.13.2, bundle `com.tencent.workbuddy.mac` |
 | Config root | `~/.workbuddy` |
-| Plugins | `~/.workbuddy/plugins/cache/<marketplace>/<plugin>/<version>/` |
+| Plugin install | Not supported. pstack installs by copying each folder under `skills/` into `~/.workbuddy/skills/`, then restarting WorkBuddy |
 | User skills | `~/.workbuddy/skills/<name>/SKILL.md` (listed in `~/.workbuddy/.skill-list-cache.json` as `userSettings`) |
 | Project skills | `<project>/.workbuddy/skills/<name>/SKILL.md` (not documented; if WorkBuddy does not list it, move the skill to the user folder) |
 | Conversations | `~/.workbuddy/projects/<slug>/<uuid>.jsonl`, one file per conversation |
@@ -90,7 +90,7 @@ Role cards that used to be subagent types live next to the skill that used them:
 | `~/.cursor/skills/<name>/` | `~/.workbuddy/skills/<name>/` |
 | `.cursor/rules/pstack-models.mdc` | `.workbuddy/pstack-models.json` |
 | `~/.cursor/rules/pstack-models.mdc` | `~/.workbuddy/pstack-models.json` |
-| `~/.cursor/plugins/` | `~/.workbuddy/plugins/cache/` |
+| `~/.cursor/plugins/` | not used; pstack skills live in `~/.workbuddy/skills/<name>/` |
 | `.cursor/worktrees/` | `git worktree list` output; WorkBuddy's own checkouts live under `~/WorkBuddy/Worktrees` |
 | `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl` | `~/.workbuddy/projects/<slug>/<uuid>.jsonl` |
 | `.cursor/automations/` | WorkBuddy 定时任务, configured in the app |

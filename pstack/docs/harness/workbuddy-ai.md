@@ -8,7 +8,7 @@ This adapter maps the Cursor names and mechanics in pstack skills to WorkBuddy A
 | --- | --- |
 | App | WorkBuddy AI 5.12.5, bundle `com.workbuddy.workbuddy-ai` |
 | Config root | `~/.workbuddy-ai` |
-| Plugins | `~/.workbuddy-ai/plugins/cache/<marketplace>/<plugin>/<version>/` |
+| Plugin install | Not supported. pstack installs by copying each folder under `skills/` into `~/.workbuddy-ai/skills/`, then restarting WorkBuddy |
 | User skills | `~/.workbuddy-ai/skills/<name>/SKILL.md` |
 | Project skills | `<project>/.workbuddy/skills/<name>/SKILL.md` (not documented; if WorkBuddy does not list it, move the skill to the user folder) |
 | Conversations | `~/.workbuddy-ai/projects/<slug>/<uuid>.jsonl`, one file per conversation |
@@ -89,7 +89,7 @@ Role cards that used to be subagent types live next to the skill that used them:
 | `~/.cursor/skills/<name>/` | `~/.workbuddy-ai/skills/<name>/` |
 | `.cursor/rules/pstack-models.mdc` | `.workbuddy/pstack-models.json` |
 | `~/.cursor/rules/pstack-models.mdc` | `~/.workbuddy-ai/pstack-models.json` |
-| `~/.cursor/plugins/` | `~/.workbuddy-ai/plugins/cache/` |
+| `~/.cursor/plugins/` | not used; pstack skills live in `~/.workbuddy-ai/skills/<name>/` |
 | `.cursor/worktrees/` | `git worktree list` output; WorkBuddy has no fixed worktree folder |
 | `~/.cursor/projects/<slug>/agent-transcripts/<uuid>/<uuid>.jsonl` | `~/.workbuddy-ai/projects/<slug>/<uuid>.jsonl` |
 | `.cursor/automations/` | WorkBuddy Automation, configured in the app |

@@ -15,22 +15,20 @@ node scripts/validate-plugins.mjs
 
 ## 1. 安装
 
-**路线 A（插件）**
-
-1. 准备本地市场目录：把 `harness/pstack/workbuddy-ai/` 复制到 `~/.workbuddy-ai/plugins/cache/local/pstack/0.15.51/`。
-2. 在 `~/.workbuddy-ai/plugins/installed_plugins.json` 的 `plugins` 里加 `"pstack@local": [{ "scope": "user", "installPath": "<上一步路径>", "version": "0.15.51" }]`。
-3. 在 `~/.workbuddy-ai/settings.json` 的 `enabledPlugins` 里加 `"pstack@local": true`。
-4. 重启 WorkBuddy AI，打开插件页确认 `pstack` 已启用。
-
-**路线 B（用户级 skill，兜底）**
+两端都不支持插件，唯一安装路线是把 `skills/` 下的 59 个目录复制到用户技能目录：
 
 ```bash
+cd /Users/zhoupeng/dev/plugins
 for d in harness/pstack/workbuddy-ai/skills/*/; do cp -R "$d" ~/.workbuddy-ai/skills/; done
+ls ~/.workbuddy-ai/skills | wc -l
 ```
 
+复制后重启 WorkBuddy AI。本方案不改动 `~/.workbuddy-ai` 下任何现有插件缓存；回滚时删掉这 59 个目录即可。
+
 验收：
-- 插件页或技能列表里能看到 `poteto-mode`、`setup-pstack`、`arena`、`swarm`、`interrogate`、`how`、`no-comments` 等 59 个 skill；**看不到** `make-bot-ui`。
-- `~/.workbuddy-ai/skills` 或插件目录下每个 skill 都有 `SKILL.md`，frontmatter `name` 与目录名一致。
+- 新对话里技能列表能看到 `poteto-mode`、`setup-pstack`、`arena`、`swarm`、`interrogate`、`how`、`no-comments` 等 59 个 skill；**看不到** `make-bot-ui`。
+- 每个目录都有 `SKILL.md`，frontmatter `name` 与目录名一致（可用 `node scripts/validate-plugins.mjs` 复核清单）。
+- 不要同时保留旧版本同名目录，否则同名 skill 会出现两份。
 
 ## 2. skill 发现与调用
 
