@@ -9,7 +9,7 @@
 
 ## B. 安装（两端都不支持插件，只有复制 skills 这一条路线）
 
-- [ ] `for d in <TREE>/skills/*/; do cp -R "$d" <ROOT>/skills/; done`
+- [ ] `cp -R <TREE>/skills/* <ROOT>/skills/`（单行，fish/zsh/bash 通用）
 - [ ] `ls <ROOT>/skills | wc -l` 增加 59（国际版原目录为空时即 59）
 - [ ] 重启 WorkBuddy
 - [ ] 技能列表出现 59 个 pstack skill，且没有 `make-bot-ui`

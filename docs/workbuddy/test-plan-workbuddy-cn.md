@@ -19,7 +19,7 @@ node scripts/validate-plugins.mjs
 
 ```bash
 cd /Users/zhoupeng/dev/plugins
-for d in harness/pstack/workbuddy-cn/skills/*/; do cp -R "$d" ~/.workbuddy/skills/; done
+cp -R harness/pstack/workbuddy-cn/skills/* ~/.workbuddy/skills/
 ls ~/.workbuddy/skills | wc -l
 ```
 
