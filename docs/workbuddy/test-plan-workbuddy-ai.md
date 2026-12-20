@@ -34,12 +34,12 @@ ls ~/.workbuddy-ai/skills | wc -l
 
 ## 2. skill 发现与调用
 
-1. 新开对话，输入：`用 poteto-mode skill 帮我看看这个仓库怎么跑测试`。
+1. 新开对话，输入：`/poteto-mode 帮我看看这个仓库怎么跑测试`（也可用自然语言「用 poteto-mode skill …」）。
 2. 观察是否加载了 `poteto-mode`，回复里是否出现适配器行提到的多对话协议说明。
 
 验收：
-- skill 被识别并按其内容回答；不依赖 `/poteto-mode` 这种斜杠写法（国际版无 pstack 斜杠命令）。
-- 直接说 `/how` 之类的写法不应报错，但按适配器约定应以 skill 名调用。
+- `/poteto-mode` 直接调用成功；输入 `/` 时菜单列出已安装的 pstack skill；自然语言点名 `poteto-mode` 也能加载。
+- 调用 `/how`、`/arena` 等已安装 skill 同样生效；`/loop`、`/deslop`、`/create-skill` 不是这里的 skill，不应出现在 `/` 菜单的 pstack 项中。
 - `poteto-mode` 的 frontmatter 保留 `disable-model-invocation: true`，因此它不会被自动触发，只在显式点名时加载。
 - 调用 `how` 时，`SKILL.md` 首段的 `references/workbuddy-adapter.md` 能在 skill 目录内读到，不报 `docs/harness/workbuddy-ai.md` 缺失。
 - `poteto-help` 里不再有指向 `../../docs/guide/*.md` 或 `../../README.md` 的失效链接。

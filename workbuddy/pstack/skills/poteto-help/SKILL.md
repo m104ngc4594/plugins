@@ -53,7 +53,7 @@ WorkBuddy reads the same Agent Skills format. Steps that used to hand work to an
 
 Whether `/poteto-mode` stays on depends on how the user starts it:
 
-- Invoking `poteto-mode` by name attaches the skill to the conversation. It fades as the chat moves on.
+- Typing `/poteto-mode` invokes the skill for that message. It fades as the chat moves on.
 - WorkBuddy has no custom modes. Start each new task by invoking `poteto-mode`, and ask for it again when the style stops applying.
 - In a long chat, "new task" makes the skill match a fresh playbook.
 
@@ -143,7 +143,7 @@ Principles are one-rule skills that `/poteto-mode` reads and cites in its replie
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | A role left at `session` follows the model selector of the conversation. A slug in the override file must be one the selector lists. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Ask for it by name, or let `poteto-mode` reach it from a playbook step. It doesn't run every skill. |
+| A skill didn't load on its own | Type `/` and pick it, or let `poteto-mode` reach it from a playbook step. It doesn't run every skill. |
 | Parallel conversations overwrote each other | Give each conversation its own `git worktree`. |
 | An overnight run moved but finished nothing | The resume protocol needs a check that can pass or fail, not a duration. See guide page 7. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |

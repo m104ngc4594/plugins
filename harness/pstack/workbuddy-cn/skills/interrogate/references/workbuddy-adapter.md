@@ -105,11 +105,11 @@ Role cards that used to be subagent types live next to the skill that used them:
 | Bugbot | No Bugbot here. Read PR review threads with `gh pr view --comments` or the GitHub connector, judge each comment on its merits, and treat bot comments like any other reviewer. |
 | Cursor Automations (`update_state`, routine webhooks, `SendToUser`) | WorkBuddy 定时任务 runs a saved prompt on a schedule; it can run locally, in the project, or in the cloud, pushes results to 企业微信, and keeps a run history. It has no webhook trigger and cannot ask the user for a secret. Use `automations/benny/` as prompt templates and keep state in a file in the repo. |
 | cloud agents, Cursor Projects | Not available. Use local conversations and `git worktree`; the work pauses when the machine sleeps. A 定时任务 can run in the cloud, but it starts a fresh conversation and cannot drive a pstack run that needs the local checkout. |
-| Custom Modes | Not available. Invoke the `poteto-mode` skill at the start of every conversation that should follow it. |
+| Custom Modes | Not available. Invoke `/poteto-mode` (or the `poteto-mode` skill) at the start of every conversation that should follow it. |
 | `/deslop` from `cursor-team-kit` | Run the `unslop` skill. |
 | `control-cli`, `control-ui` from `cursor-team-kit` | Skipped. Verify UI and CLI changes with the project's own verification skill or by driving the app yourself. |
 | `create-skill` | The built-in `skill-creator` skill. |
-| `/name` slash commands | WorkBuddy has no pstack slash commands. Ask for the skill by name, for example "use the poteto-mode skill". |
+| `/name` slash invocation | WorkBuddy uses the same slash syntax for installed skills: type `/` in the input box and pick a skill, or type `/poteto-mode`, `/how`, `/arena`, and so on. Playbooks and principles have no slash entries, and `/loop`, `/deslop`, and `/create-skill` are not skills here, so use the rewrites above. |
 
 ## setup-pstack
 

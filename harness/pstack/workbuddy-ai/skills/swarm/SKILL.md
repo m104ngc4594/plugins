@@ -1,6 +1,6 @@
 ---
 name: swarm
-description: "Fan out N parallel worker conversations, collect them, and return one report. Use for swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
+description: "Fan out N parallel worker conversations, collect them, and return one report. Use for /swarm, 'swarm this', or parallel coverage, races, gauntlets, and exploration."
 disable-model-invocation: true
 ---
 

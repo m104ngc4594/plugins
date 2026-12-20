@@ -46,7 +46,7 @@
 | P15 | `create-skill`（Cursor 内置） | 内置 `workbuddy-builtin/skill-skill-creator` | 内置 `workbuddy-builtin/skill-skill-creator` | 可映射到 `skill-creator` |
 | P16 | `cursor-team-kit` 的 `/deslop`、`control-cli`、`control-ui` | 无该插件 | 无该插件 | `/deslop` → pstack 自带 `unslop`；`control-cli`/`control-ui` → 跳过（见 D11） |
 | P17 | Custom Modes（Option+Enter） | 无 | 无 | 跳过，改为每次新对话显式调用 `poteto-mode` |
-| P18 | skill 斜杠路由 `/name` | `Skill` 工具 + 自然语言点名；`/name` 语法未文档化 | 同左 | 文档统一写「调用 `<skill-name>` skill」，不承诺 `/name` |
+| P18 | skill 斜杠路由 `/name` | 支持：输入框输入 `/` 选已安装 skill，或直接输入 `/poteto-mode`（用户确认） | 同左 | 保留 `/name` 写法；仅 `/loop`、`/deslop`、`/create-skill` 等非 skill 命令按适配器改写 |
 | P19 | `poteto-mode` 的 `disable-model-invocation: true`、`icon`、`color` | 有 `model_invocation_to_override_migration.json` 暗示支持禁用模型调用 | 有 `skillOverrides` 与同名迁移文件 | 保留 `disable-model-invocation`，移除 `icon`/`color`（见 D13） |
 | P20 | 连接器依赖 | pstack 未硬依赖具体连接器 | 同左 | 无影响；benny 若保留需 GitHub 连接器（两端市场都有 `github`） |
 
@@ -188,7 +188,7 @@
 | D9 | agent-transcripts | 映射到 `<config>/projects/<slug>/*.jsonl`，skill 内两端探测 | recall/eval/session-pickup 需人工读日志 |
 | D10 | cursor-team-kit | `/deslop`→`unslop`；`control-cli`/`control-ui` 跳过 | 保留引用会指向不存在的命令 |
 | D11 | Custom Modes | 跳过，文档写「每次新对话显式调用 poteto-mode」 | — |
-| D12 | skill 触发写法 | 统一写「调用 `<name>` skill」，不承诺 `/name` | 用户按 `/name` 输入可能无效 |
+| D12 | skill 触发写法 | 保留 `/name` 斜杠调用（WorkBuddy 支持 `/` 调用已安装 skill，用户确认）；适配器与指南同时给出 `/` 菜单和自然语言点名两种写法 | — |
 | D13 | poteto-mode 前端字段 | 保留 `disable-model-invocation`，移除 `icon`/`color` | 保留未知字段可能被校验器拒绝 |
 | D14 | 交付形态 | 两端各生成一个目录（59 skills + docs + benny），**安装方式只有复制 `skills/` 到 `<config>/skills/`**；`.codebuddy-plugin/plugin.json` 仅作清单供校验脚本核对 | 无插件市场入口；用户需手动复制目录 |
 | D15 | 项目级 skill 目录 | 不依赖，全部走用户级/插件级；文档列为待实测 | 若依赖未验证目录，行为不可预测 |
@@ -212,7 +212,7 @@
 | D9 | `agent-transcripts` 映射为 `<config>/projects/<slug>/*.jsonl` |
 | D10 | `/deslop`→`unslop`；`control-ui`/`control-cli` 去掉 |
 | D11 | Custom Modes 跳过，改为显式调用 `poteto-mode` |
-| D12 | 统一写「调用 `<name>` skill」，不承诺 `/name` |
+| D12 | 保留 `/name` 斜杠调用（WorkBuddy 支持 `/` 调用已安装 skill，用户确认），生成器不再剥离 skill 名前的 `/` |
 | D13 | 保留 `disable-model-invocation`，移除 `icon`/`color` |
 | D14 | 两端都不支持插件（用户确认）：唯一安装方式是复制 `skills/` 到 `<config>/skills/`；`.codebuddy-plugin/plugin.json` 只作机器可读清单供校验 |
 | D15 | 不依赖项目级 skill 目录，文档列为待实测 |

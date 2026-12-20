@@ -13,6 +13,6 @@ Run `node scripts/generate-pstack-harness-trees.mjs` from the repository root af
 
 ## Install
 
-WorkBuddy has no plugin install in either build. Copy each folder under `skills/` to `~/.workbuddy-ai/skills/` and restart WorkBuddy. WorkBuddy lists a skill at `~/.workbuddy-ai/skills/<name>/SKILL.md`. Copy nothing else: the skills do not read files outside `skills/`.
+WorkBuddy has no plugin install in either build. Copy each folder under `skills/` to `~/.workbuddy-ai/skills/` and restart WorkBuddy. WorkBuddy lists a skill at `~/.workbuddy-ai/skills/<name>/SKILL.md` and invokes it with `/` in the input box, for example `/poteto-mode`. Copy nothing else: the skills do not read files outside `skills/`.
 
 `.codebuddy-plugin/plugin.json` is kept only as a machine-readable inventory of the 59 skills, checked by `node scripts/validate-plugins.mjs`. It is not an install path.

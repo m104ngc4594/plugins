@@ -6,7 +6,7 @@ In this page you install the skills, pick which models pstack uses, and run your
 
 WorkBuddy has no plugin install, so copy each folder under `skills/` into the user skills folder: `~/.workbuddy-ai/skills/` in the international build, `~/.workbuddy/skills/` in the China build. Then restart WorkBuddy. WorkBuddy lists a skill at `<skills folder>/<name>/SKILL.md`.
 
-WorkBuddy has no pstack slash commands. Where this guide writes a skill name, ask for that skill by name, for example "use the poteto-mode skill". The [WorkBuddy adapter](../harness/{{ADAPTER_FILE}}) covers the other differences.
+WorkBuddy invokes an installed skill with the same slash syntax: type `/` and pick the skill, or type `/poteto-mode`. The [WorkBuddy adapter](../harness/{{ADAPTER_FILE}}) covers the other differences.
 
 ## Pick your models
 
@@ -55,6 +55,6 @@ Pick something real but small, and describe it the way you'd describe it to a co
 
 Watch the todo list. Its first items are the matched playbook's steps copied in, the Feature playbook for this prompt.
 
-From here you can type normal follow-ups. WorkBuddy has no custom modes, so invoke `poteto-mode` at the start of each task that should follow the style. The skill fades as the chat moves on, and asking for a new task makes it match a fresh playbook.
+From here you can type normal follow-ups. WorkBuddy has no custom modes, so invoke `/poteto-mode` at the start of each task that should follow the style. The skill fades as the chat moves on, and asking for a new task makes it match a fresh playbook.
 
 Next: [Route work through `/poteto-mode`](./02-poteto-mode.md).

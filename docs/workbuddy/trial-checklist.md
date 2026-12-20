@@ -18,7 +18,8 @@
 
 ## C. 冒烟（每项一个勾）
 
-- [ ] 新对话输入「用 poteto-mode skill …」→ 加载成功，回复带多对话协议提示
+- [ ] 新对话输入 `/poteto-mode …` → 加载成功，回复带多对话协议提示；输入 `/` 时菜单能看到已安装的 pstack skill
+- [ ] 用自然语言「用 poteto-mode skill …」也能加载
 - [ ] 新对话输入「用 how skill 解释一下 X」→ 能读到 `references/workbuddy-adapter.md`，不出现找不到适配器的错误
 - [ ] 新对话输入「用 setup-pstack skill」→ 说明默认跟随会话模型；未要求覆盖时不写文件
 - [ ] 新建 `.workbuddy/pstack-models.json` 写一个真实 slug（国际版如 `glm-5.4`，国内版如 `deep-model`）→ `setup-pstack` 接受；写 `claude-opus-5-5-xhigh-fast` → 被拒绝并提示重置为 `session`

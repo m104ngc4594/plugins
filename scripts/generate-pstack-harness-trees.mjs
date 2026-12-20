@@ -214,9 +214,8 @@ const WB_TERMS = [
   { key: "Opus 5.5", re: /\bOpus 5\.5\b/ },
   { key: "Fable 5.2", re: /\bFable 5\.2\b/ },
   { key: "Gemini 4 Neon", re: /Gemini 4 Neon/ },
+  { key: "slash invocation", re: /no pstack slash commands?|has no (?:pstack )?slash commands?|slash (?:commands?|invocation) (?:is|are) not supported|does not support slash|ask for (?:the |that )?skill by name/i },
 ];
-
-const SLASH_NAMES = skills.join("|");
 
 // Rewrites applied to every markdown file in a WorkBuddy tree, in order, after exact rewrites.
 const WB_GENERIC = [
@@ -253,8 +252,6 @@ const WB_GENERIC = [
   [/Cursor's the resume protocol(?: command)?/g, "the resume protocol"],
   [/Cursor's the resume protocol(?: command)?/g, "the resume protocol"],
   [/\bcursor-team-kit\b/g, "the Cursor team kit"],
-  // Slash invocation becomes a skill name.
-  [new RegExp(`(?<![\\w./~-])/(${SLASH_NAMES})(?![\\w-])`, "g"), "$1"],
   [/\btodo list\b/gi, "task list"],
   [/references\/bugbot-triage\.md/g, "references/review-triage.md"],
 
@@ -305,7 +302,7 @@ Run \`${COMMAND}\` from the repository root after editing those sources and comm
 
 ## Install
 
-WorkBuddy has no plugin install in either build. Copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\` and restart WorkBuddy. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\`. Copy nothing else: the skills do not read files outside \`skills/\`.
+WorkBuddy has no plugin install in either build. Copy each folder under \`skills/\` to \`${cfg.configRoot}/skills/\` and restart WorkBuddy. WorkBuddy lists a skill at \`${cfg.configRoot}/skills/<name>/SKILL.md\` and invokes it with \`/\` in the input box, for example \`/poteto-mode\`. Copy nothing else: the skills do not read files outside \`skills/\`.
 
 \`.codebuddy-plugin/plugin.json\` is kept only as a machine-readable inventory of the ${skills.length - WB_SKIP.size} skills, checked by \`node scripts/validate-plugins.mjs\`. It is not an install path.
 `;
