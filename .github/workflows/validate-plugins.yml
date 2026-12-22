@@ -8,6 +8,8 @@ on:
       - "**/plugin.json"
       - "schemas/**"
       - "pstack/**"
+      - "qoder/**"
+      - "workbuddy/**"
       - "harness/**"
       - "scripts/**"
       - ".github/workflows/validate-plugins.yml"

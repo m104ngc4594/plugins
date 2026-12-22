@@ -190,6 +190,73 @@ for (const tree of ["workbuddy-ai", "workbuddy-cn"]) {
   }
 }
 
+// 3b. Validate the generated Qoder CN tree
+{
+  const tree = "qoder-cn";
+  const treeDir = resolve(root, "harness/pstack", tree);
+  const manifestPath = resolve(treeDir, ".qoder-plugin/plugin.json");
+  if (!existsSync(manifestPath)) {
+    fail(`${tree}: missing .qoder-plugin/plugin.json`);
+  } else {
+    const manifest = loadJSON(manifestPath);
+    if (manifest.name !== "pstack") fail(`${tree}: plugin.json name is "${manifest.name}", expected "pstack"`);
+    if (manifest.version !== pstackVersion) {
+      fail(`${tree}: plugin.json version ${manifest.version} does not match pstack/plugin.json version ${pstackVersion}`);
+    }
+    if (manifest.skills !== "./skills/") {
+      fail(`${tree}: plugin.json skills is ${JSON.stringify(manifest.skills)}, expected "./skills/"`);
+    }
+    if (manifest.agents !== "./agents/") {
+      fail(`${tree}: plugin.json agents is ${JSON.stringify(manifest.agents)}, expected "./agents/"`);
+    }
+    for (const field of ["name", "version", "description", "skills", "agents"]) {
+      if (manifest[field] === undefined) fail(`${tree}: plugin.json is missing ${field}`);
+    }
+  }
+
+  const skillsDir = resolve(treeDir, "skills");
+  if (!existsSync(skillsDir)) {
+    fail(`${tree}: missing skills/ directory`);
+  } else {
+    let count = 0;
+    for (const folder of readdirSync(skillsDir)) {
+      const skillFile = resolve(skillsDir, folder, "SKILL.md");
+      if (!existsSync(skillFile)) continue;
+      count++;
+      const frontmatter = readFileSync(skillFile, "utf-8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+      const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
+      if (name !== folder) fail(`${tree}: skills/${folder}/SKILL.md has name ${JSON.stringify(name ?? "")}, not ${folder}`);
+      if (folder === "make-bot-ui") fail(`${tree}: skills/make-bot-ui should have been skipped`);
+    }
+    if (count === 0) fail(`${tree}: skills/ contains no SKILL.md files`);
+  }
+
+  const agentsDir = resolve(treeDir, "agents");
+  if (!existsSync(agentsDir)) {
+    fail(`${tree}: missing agents/ directory`);
+  } else {
+    const agentNames = new Set();
+    for (const file of readdirSync(agentsDir)) {
+      if (!file.endsWith(".md")) continue;
+      const base = file.replace(/\.md$/, "");
+      agentNames.add(base);
+      const frontmatter = readFileSync(resolve(agentsDir, file), "utf-8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+      const name = frontmatter.match(/^name:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
+      const description = frontmatter.match(/^description:(.*)$/m)?.[1].trim();
+      const model = frontmatter.match(/^model:(.*)$/m)?.[1].trim().replace(/^(["'])(.*)\1$/, "$2");
+      if (name !== base) fail(`${tree}: agents/${file} has name ${JSON.stringify(name ?? "")}, not ${base}`);
+      if (!description) fail(`${tree}: agents/${file} is missing description`);
+      if (!model) fail(`${tree}: agents/${file} is missing model`);
+      else if (model !== "inherit" && !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(model)) {
+        fail(`${tree}: agents/${file} has invalid model ${JSON.stringify(model)}`);
+      }
+    }
+    for (const required of ["poteto-agent", "comment-sicko"]) {
+      if (!agentNames.has(required)) fail(`${tree}: agents/${required}.md is missing`);
+    }
+  }
+}
+
 // 4. Report results
 if (errors > 0) {
   console.error(`\nValidation failed with ${errors} error(s).`);
