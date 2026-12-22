@@ -93,7 +93,9 @@ This build has no way to hand work to a background agent. Every step that used t
 
 ## Writing the reply
 
-Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
+
+For English replies, write short declarative sentences with no long dash and no colon as a connector. For Chinese replies, follow the Chinese section of the **unslop** skill: keep full-width punctuation, colons that introduce an explanation, and normal Chinese sentence structure and rhythm.
 
 ## Playbooks
 

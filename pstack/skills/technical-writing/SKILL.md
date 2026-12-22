@@ -14,6 +14,10 @@ Write so a tired engineer understands on the first read.
 - Write the real symbol, file, flag, or command name, not a synonym or a description of it.
 - Don't invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
 
+## Chinese text
+
+The sentence rules in this skill describe English. For Chinese docs, keep the Diátaxis modes, specific examples, real symbols, and one name per thing. Follow the Chinese section of the **unslop** skill for prose patterns. Use Chinese punctuation: full-width marks, “” quotes, 顿号 and 分号 where they fit, colons that introduce an explanation, and parentheses for short clarifications. Do not apply sentence case, article rules, serial commas, word-count limits, "-ing" avoidance, or the ban on em dashes, semicolons, slashes, and parentheses to Chinese sentences.
+
 ## Vary the rhythm
 
 - Mix sentence lengths. Split the sentence that carries two thoughts. Keep the long sentence that carries one.
